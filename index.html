@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protocolo de Escala — Logaritmos e Propriedades</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --azul-fundo: #0f3d7a;
+      --azul-painel: #164e96;
+      --azul-campo: #0a2a54;
+      --azul-borda: #60a5fa;
+      --branco: #ffffff;
+      --cinza-hover: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--azul-fundo);
+      color: var(--branco);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .painel {
+      background-color: var(--azul-painel);
+      border: 1px solid var(--azul-borda);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+      color: var(--branco);
+    }
+
+    .texto-caixa {
+      background-color: var(--azul-campo);
+      border-radius: 6px;
+      padding: 16px;
+      line-height: 1.55;
+      white-space: pre-line;
+      margin-bottom: 18px;
+      color: var(--branco);
+    }
+
+    button {
+      background-color: var(--branco);
+      color: var(--azul-fundo);
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: var(--cinza-hover);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .barra-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .navegacao-etapas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn-etapa.ativa {
+      outline: 3px solid var(--branco);
+      outline-offset: 2px;
+    }
+
+    .opcoes-radio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 10px 0 18px 0;
+      padding: 10px 14px;
+      background-color: var(--azul-campo);
+      border-radius: 6px;
+    }
+
+    .opcoes-radio label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--branco);
+    }
+
+    .grelha-interativa {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .grelha-interativa {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-bloco {
+      margin-bottom: 14px;
+    }
+
+    .slider-topo {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: var(--branco);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--branco);
+      cursor: pointer;
+    }
+
+    .formula-destaque {
+      background-color: var(--azul-campo);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+      font-family: Consolas, monospace;
+      font-size: 16px;
+      font-weight: bold;
+      margin: 12px 0;
+      color: var(--branco);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--azul-campo);
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--azul-borda);
+      padding: 8px 10px;
+      text-align: left;
+      color: var(--branco);
+    }
+
+    th {
+      background-color: #082040;
+    }
+
+    .grafico-box {
+      background-color: var(--azul-campo);
+      border: 1px solid var(--azul-borda);
+      border-radius: 6px;
+      padding: 14px;
+      min-height: 360px;
+    }
+
+    .bloco-pergunta {
+      margin-bottom: 16px;
+    }
+
+    .pergunta-texto {
+      display: block;
+      font-weight: bold;
+      line-height: 1.45;
+      margin-bottom: 8px;
+      color: var(--branco);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      background-color: var(--azul-campo);
+      color: var(--branco);
+      border: 1px solid var(--azul-borda);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      background-color: var(--azul-campo);
+      border-left: 4px solid var(--branco);
+      border-radius: 4px;
+      padding: 12px 14px;
+      line-height: 1.5;
+      white-space: pre-line;
+      color: var(--branco);
+    }
+
+    .oculto {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CAPA: HISTÓRIA E REGRAS -->
+    <section id="ecra-capa" class="painel">
+      <h1>PROTOCOLO DE ESCALA • ARQUIVO KRONO-9</h1>
+      <h2>História e Regras do Jogo</h2>
+
+      <div class="texto-caixa">HISTÓRIA: O ARQUIVO DE SISMOGRAFIA DE ÓRBITA (2034)
+Em 2034, a rede de satélites Krono-9 monitoriza falhas tectónicas de alta energia e picos de radiação cósmica a partir da estação orbital Atlântico-Sul. Os sensores registam variações extremas: um sismo pode libertar 10 vezes mais energia do que outro, ou um pico de radiação pode multiplicar o sinal por 1000 num curto período.
+
+Após um apagão parcial, a tua equipa ficou encarregada de reativar o Decodificador de Escala. O sistema trabalha com expoentes ligados a uma base para lidar com ordens de grandeza muito distintas. Em cada etapa, ajusta os controlos e observa a tabela e o gráfico para descobrir as propriedades por ti próprio e resolver o desafio final.
+
+REGRAS DO JOGO
+1. O jogo tem 5 etapas (3 de descoberta de propriedades e 2 de desafio final).
+2. Em cada etapa, escolhe o modo em "A investigar", move os controlos e observa como a tabela e o gráfico mudam.
+3. Responde às questões de cada etapa por palavras tuas e com notação matemática clara.
+4. Usa "Dica" se precisares de apoio e "Registar e Descobrir" para guardar as respostas e ver a síntese.
+5. Podes navegar entre as etapas na barra superior e ver o resumo completo no final.</div>
+
+      <div style="text-align: right;">
+        <button id="btn-iniciar" type="button">Iniciar Jogo →</button>
+      </div>
+    </section>
+
+    <!-- JOGO -->
+    <section id="ecra-jogo" class="oculto">
+      <div class="barra-topo">
+        <h2 id="lbl-progresso" style="margin: 0;">Etapa 1 de 5</h2>
+        <button id="btn-capa" type="button">Capa (História e Regras)</button>
+      </div>
+
+      <div id="barra-etapas" class="navegacao-etapas"></div>
+
+      <div class="painel">
+        <h2 id="lbl-titulo" style="margin-bottom: 6px;"></h2>
+        <p id="lbl-cenario" style="line-height: 1.5; margin-bottom: 14px;"></p>
+
+        <div style="font-weight: bold; margin-bottom: 4px;">A investigar</div>
+        <div id="opcoes-investigar" class="opcoes-radio"></div>
+
+        <div class="grelha-interativa">
+          <div>
+            <div id="controles-sliders"></div>
+            <div id="formula-dinamica" class="formula-destaque"></div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Expressão / Grandeza</th>
+                  <th>Valor Atual</th>
+                  <th>Comparação</th>
+                </tr>
+              </thead>
+              <tbody id="corpo-tabela"></tbody>
+            </table>
+          </div>
+
+          <div class="grafico-box">
+            <canvas id="grafico-canvas" height="290"></canvas>
+          </div>
+        </div>
+
+        <div id="bloco-perguntas"></div>
+
+        <div class="acoes">
+          <button id="btn-anterior" type="button">← Etapa Anterior</button>
+          <button id="btn-dica" type="button">Dica</button>
+          <button id="btn-registar" type="button">Registar e Descobrir</button>
+          <button id="btn-proxima" type="button">Próxima Etapa →</button>
+        </div>
+
+        <div id="lbl-feedback" class="feedback">
+          Ajusta os controlos acima, responde às questões e clica em "Registar e Descobrir".
+        </div>
+      </div>
+
+      <div id="painel-resumo" class="painel oculto">
+        <h3>Resumo das Descobertas e Respostas</h3>
+        <div id="conteudo-resumo" class="texto-caixa"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const etapas = [
+      {
+        nomeCurto: "1. Produto",
+        titulo: "Multiplicar Sinais vs. Somar Escalas",
+        cenario: "Na estação Krono-9, os sensores registam leituras logarítmicas. Altera os valores da base e dos dois sinais para observar o que acontece quando multiplicamos x e y dentro do logaritmo.",
+        modos: [
+          { id: "prod_valores", label: "(a) Valores de x e y" },
+          { id: "prod_base", label: "(b) Efeito da Base" },
+          { id: "prod_comparacao", label: "(c) Produto vs. Soma" }
+        ],
+        sliders: [
+          { key: "a", label: "a (base)", min: 2, max: 10, step: 1, def: 10 },
+          { key: "x", label: "x (sinal 1)", min: 0.5, max: 8, step: 0.5, def: 2 },
+          { key: "y", label: "y (sinal 2)", min: 0.5, max: 8, step: 0.5, def: 3 }
+        ],
+        perguntas: [
+          "1. Compara o valor de log_a(x · y) com log_a(x) + log_a(y) à medida que mexes em x e y. O que notas?",
+          "2. Por que razão multiplicar dois sinais dentro do logaritmo corresponde a somar os valores das respetivas escalas?",
+          "3. Escreve a igualdade geral para log_a(x · y) e indica as condições sobre a, x e y."
+        ],
+        dica: "Testa x = 2 e y = 3 na base 10: log_10(2) ≈ 0,301 e log_10(3) ≈ 0,477. Exige a > 0, a ≠ 1, x > 0 e y > 0.",
+        sintese: "Para a > 0, a ≠ 1, x > 0 e y > 0, log_a(x · y) = log_a(x) + log_a(y)."
+      },
+      {
+        nomeCurto: "2. Quociente e Potência",
+        titulo: "Divisões, Expoentes e Raízes na Escala",
+        cenario: "Compara agora a divisão de dois sinais x / y e a elevação a um expoente k (incluindo frações como 0,5 e valores negativos).",
+        modos: [
+          { id: "quoc", label: "(a) Quociente x / y" },
+          { id: "pot", label: "(b) Potência x^k" },
+          { id: "raiz", label: "(c) Expoente Fracionário / Negativo" }
+        ],
+        sliders: [
+          { key: "a", label: "a (base)", min: 2, max: 10, step: 1, def: 2 },
+          { key: "x", label: "x", min: 1, max: 16, step: 1, def: 8 },
+          { key: "y", label: "y", min: 1, max: 8, step: 1, def: 2 },
+          { key: "k", label: "k (expoente)", min: -3, max: 3, step: 0.5, def: 0.5 }
+        ],
+        perguntas: [
+          "1. Que relação observas entre log_a(x / y) e log_a(x) - log_a(y) quando alteras x e y?",
+          "2. O que acontece a log_a(x^k) quando k = 0,5 (raiz quadrada) ou quando k é negativo?",
+          "3. Formula as expressões gerais para log_a(x / y) e para log_a(x^k), indicando o domínio de validade."
+        ],
+        dica: "Na base 2, com x = 8 e k = 0,5: log_2(8^0,5) = log_2(√8) = 1,5 e 0,5 · log_2(8) = 0,5 · 3 = 1,5.",
+        sintese: "Para a > 0, a ≠ 1, x > 0, y > 0 e k ∈ ℝ: log_a(x / y) = log_a(x) - log_a(y) e log_a(x^k) = k · log_a(x)."
+      },
+      {
+        nomeCurto: "3. Mudança de Base",
+        titulo: "Converter Leituras entre Bases Diferentes",
+        cenario: "Um sensor lê numa base b, mas o núcleo precisa do valor equivalente numa nova base c.",
+        modos: [
+          { id: "mb_bases", label: "(a) Bases b e c" },
+          { id: "mb_x", label: "(b) Variação de x" },
+          { id: "mb_razao", label: "(c) Quociente log_c(x) / log_c(b)" }
+        ],
+        sliders: [
+          { key: "b", label: "b (base inicial)", min: 2, max: 10, step: 1, def: 4 },
+          { key: "c", label: "c (nova base)", min: 2, max: 10, step: 1, def: 2 },
+          { key: "x", label: "x (argumento)", min: 1, max: 16, step: 1, def: 8 }
+        ],
+        perguntas: [
+          "1. Se y = log_b(x) significa b^y = x, o que obténs ao aplicar log_c aos dois membros?",
+          "2. Observa a tabela e o gráfico: por que razão log_c(x) / log_c(b) dá sempre o mesmo valor que log_b(x)?",
+          "3. Escreve a fórmula geral de mudança de base e indica as condições sobre b, c e x."
+        ],
+        dica: "De b^y = x segue log_c(b^y) = log_c(x) => y · log_c(b) = log_c(x). Exige x > 0; b, c > 0 e ≠ 1.",
+        sintese: "Para x > 0, b > 0 (b ≠ 1) e c > 0 (c ≠ 1): log_b(x) = log_c(x) / log_c(b)."
+      },
+      {
+        nomeCurto: "4. Desafio: Equação",
+        titulo: "Desafio Final I — Equação Logarítmica e Simplificação",
+        cenario: "Explora a função f(x) = log_2(x + 4) + log_2(x - 2) face ao patamar 4 para resolver a equação e simplificar log_3(54) - log_3(2) + log_3(1/3).",
+        modos: [
+          { id: "eq_intersecao", label: "(a) Interseção com y = 4" },
+          { id: "eq_dominio", label: "(b) Domínio x > 2" },
+          { id: "eq_simpl", label: "(c) Simplificação em Base 3" }
+        ],
+        sliders: [
+          { key: "x", label: "x", min: 2.1, max: 8, step: 0.1, def: 4 }
+        ],
+        perguntas: [
+          "1. Por que razão a função f(x) = log_2(x + 4) + log_2(x - 2) só existe para x > 2?",
+          "2. Resolve a equação log_2(x + 4) + log_2(x - 2) = 4 e explica por que razão x = -6 não serve.",
+          "3. Calcula o valor exato de log_3(54) - log_3(2) + log_3(1/3) indicando as propriedades usadas."
+        ],
+        dica: "(x+4)(x-2) = 16 => x² + 2x - 24 = 0 => x = 4 ou x = -6 (rejeitado por x > 2). Em base 3: log_3(27) - 1 = 2.",
+        sintese: "Equação (x > 2): x = 4. Expressão em base 3: log_3(54/2) + log_3(3^-1) = 3 - 1 = 2."
+      },
+      {
+        nomeCurto: "5. Desafio: Auditoria",
+        titulo: "Desafio Final II — Aproximação e Soma no Argumento",
+        cenario: "Calcula uma aproximação de log_15(20) sabendo que log_2(3) ≈ 1,585 e log_2(5) ≈ 2,322, e compara log_2(x + y) com log_2(x) + log_2(y).",
+        modos: [
+          { id: "aud_soma", label: "(a) log_2(x + y) vs. Soma" },
+          { id: "aud_base15", label: "(b) Aproximação log_15(20)" }
+        ],
+        sliders: [
+          { key: "x", label: "x", min: 1, max: 10, step: 1, def: 4 },
+          { key: "y", label: "y", min: 1, max: 10, step: 1, def: 4 }
+        ],
+        perguntas: [
+          "1. Como decompões 20 e 15 para obter uma aproximação de log_15(20) em base 2?",
+          "2. Mostra o cálculo numérico aproximado de log_15(20).",
+          "3. Compara log_2(x + y) com log_2(x) + log_2(y) para x = 4 e y = 4 e justifica por que não são iguais em geral."
+        ],
+        dica: "log_15(20) = (2 + 2,322) / (1,585 + 2,322) ≈ 1,106. Com x = 4 e y = 4 em base 2: log_2(8) = 3 e 2 + 2 = 4.",
+        sintese: "log_15(20) ≈ 4,322 / 3,907 ≈ 1,106. Para base 2, x = 4 e y = 4: log_2(8) = 3 ≠ 4 = log_2(4) + log_2(4)."
+      }
+    ];
+
+    let indice = 0;
+    let modoAtivo = etapas[0].modos[0].id;
+    let valores = {};
+    let chart = null;
+    const respostas = etapas.map(() => ({ r1: "", r2: "", r3: "" }));
+
+    const logBase = (val, base) => Math.log(val) / Math.log(base);
+    const fmt = (n) => Number.isFinite(n) ? Number(n).toFixed(3) : "—";
+
+    function inicializarValoresEtapa() {
+      const etapa = etapas[indice];
+      valores = {};
+      etapa.sliders.forEach(s => { valores[s.key] = s.def; });
+      modoAtivo = etapa.modos[0].id;
+    }
+
+    function guardarRespostas() {
+      respostas[indice] = {
+        r1: (document.getElementById("txt-p1")?.value || "").trim(),
+        r2: (document.getElementById("txt-p2")?.value || "").trim(),
+        r3: (document.getElementById("txt-p3")?.value || "").trim()
+      };
+    }
+
+    function construirBarraEtapas() {
+      const barra = document.getElementById("barra-etapas");
+      barra.innerHTML = "";
+      etapas.forEach((et, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-etapa" + (idx === indice ? " ativa" : "");
+        btn.textContent = et.nomeCurto;
+        btn.addEventListener("click", () => {
+          guardarRespostas();
+          indice = idx;
+          inicializarValoresEtapa();
+          renderEtapa();
+        });
+        barra.appendChild(btn);
+      });
+    }
+
+    function construirModos() {
+      const box = document.getElementById("opcoes-investigar");
+      box.innerHTML = "";
+      etapas[indice].modos.forEach(m => {
+        const lbl = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "modo-investigar";
+        radio.value = m.id;
+        radio.checked = m.id === modoAtivo;
+        radio.addEventListener("change", () => {
+          modoAtivo = m.id;
+          atualizarDinamica();
+        });
+        lbl.appendChild(radio);
+        lbl.appendChild(document.createTextNode(m.label));
+        box.appendChild(lbl);
+      });
+    }
+
+    function construirSliders() {
+      const box = document.getElementById("controles-sliders");
+      box.innerHTML = "";
+      etapas[indice].sliders.forEach(s => {
+        const bloco = document.createElement("div");
+        bloco.className = "slider-bloco";
+
+        const topo = document.createElement("div");
+        topo.className = "slider-topo";
+        const spanLbl = document.createElement("span");
+        spanLbl.textContent = s.label;
+        const spanVal = document.createElement("span");
+        spanVal.id = `val-${s.key}`;
+        spanVal.textContent = valores[s.key];
+
+        topo.appendChild(spanLbl);
+        topo.appendChild(spanVal);
+
+        const input = document.createElement("input");
+        input.type = "range";
+        input.min = s.min;
+        input.max = s.max;
+        input.step = s.step;
+        input.value = valores[s.key];
+        input.addEventListener("input", () => {
+          valores[s.key] = parseFloat(input.value);
+          spanVal.textContent = valores[s.key];
+          atualizarDinamica();
+        });
+
+        bloco.appendChild(topo);
+        bloco.appendChild(input);
+        box.appendChild(bloco);
+      });
+    }
+
+    function construirPerguntas() {
+      const box = document.getElementById("bloco-perguntas");
+      box.innerHTML = "";
+      const et = etapas[indice];
+      const reg = respostas[indice];
+
+      [et.perguntas[0], et.perguntas[1], et.perguntas[2]].forEach((texto, i) => {
+        const div = document.createElement("div");
+        div.className = "bloco-pergunta";
+
+        const lbl = document.createElement("label");
+        lbl.className = "pergunta-texto";
+        lbl.htmlFor = `txt-p${i + 1}`;
+        lbl.textContent = texto;
+
+        const ta = document.createElement("textarea");
+        ta.id = `txt-p${i + 1}`;
+        ta.placeholder = "Escreve aqui a tua resposta...";
+        ta.value = i === 0 ? reg.r1 : (i === 1 ? reg.r2 : reg.r3);
+
+        div.appendChild(lbl);
+        div.appendChild(ta);
+        box.appendChild(div);
+      });
+    }
+
+    function atualizarDinamica() {
+      const formulaEl = document.getElementById("formula-dinamica");
+      const tbody = document.getElementById("corpo-tabela");
+      let linhas = [];
+      let labels = [];
+      let serieA = [];
+      let serieB = [];
+      let tituloA = "Série 1";
+      let tituloB = "Série 2";
+
+      if (indice === 0) {
+        const a = valores.a, x = valores.x, y = valores.y;
+        const p = logBase(x * y, a);
+        const s = logBase(x, a) + logBase(y, a);
+        formulaEl.textContent = `log_${a}(${x} · ${y}) = ${fmt(p)}   |   log_${a}(${x}) + log_${a}(${y}) = ${fmt(s)}`;
+        linhas = [
+          [`log_${a}(${x})`, fmt(logBase(x, a)), "parcela 1"],
+          [`log_${a}(${y})`, fmt(logBase(y, a)), "parcela 2"],
+          [`log_${a}(${x} · ${y})`, fmt(p), `soma = ${fmt(s)}`]
+        ];
+        tituloA = `log_${a}(x · t) com x=${x}`;
+        tituloB = `log_${a}(x) + log_${a}(t)`;
+        for (let t = 1; t <= 8; t += 1) {
+          labels.push(`t=${t}`);
+          serieA.push(logBase(x * t, a));
+          serieB.push(logBase(x, a) + logBase(t, a));
+        }
+      } else if (indice === 1) {
+        const a = valores.a, x = valores.x, y = valores.y, k = valores.k;
+        const q = logBase(x / y, a);
+        const d = logBase(x, a) - logBase(y, a);
+        const pk = logBase(Math.pow(x, k), a);
+        const mk = k * logBase(x, a);
+        formulaEl.textContent = `log_${a}(${x}/${y}) = ${fmt(q)}   |   log_${a}(${x}^${k}) = ${fmt(pk)}`;
+        linhas = [
+          [`log_${a}(${x} / ${y})`, fmt(q), `dif. = ${fmt(d)}`],
+          [`log_${a}(${x}^${k})`, fmt(pk), `${k} · log_${a}(${x}) = ${fmt(mk)}`],
+          [`log_${a}(${x})`, fmt(logBase(x, a)), "referência"]
+        ];
+        tituloA = `log_${a}(t^k) com k=${k}`;
+        tituloB = `k · log_${a}(t)`;
+        for (let t = 1; t <= 8; t += 1) {
+          labels.push(`t=${t}`);
+          serieA.push(logBase(Math.pow(t, k), a));
+          serieB.push(k * logBase(t, a));
+        }
+      } else if (indice === 2) {
+        const b = valores.b, c = valores.c, x = valores.x;
+        const orig = logBase(x, b);
+        const mud = logBase(x, c) / logBase(b, c);
+        formulaEl.textContent = `log_${b}(${x}) = ${fmt(orig)}   |   log_${c}(${x}) / log_${c}(${b}) = ${fmt(mud)}`;
+        linhas = [
+          [`log_${b}(${x})`, fmt(orig), "base original"],
+          [`log_${c}(${x})`, fmt(logBase(x, c)), "numerador"],
+          [`log_${c}(${x}) / log_${c}(${b})`, fmt(mud), `denominador log_${c}(${b}) = ${fmt(logBase(b, c))}`]
+        ];
+        tituloA = `log_${b}(t)`;
+        tituloB = `log_${c}(t) / log_${c}(${b})`;
+        for (let t = 1; t <= 10; t += 1) {
+          labels.push(`t=${t}`);
+          serieA.push(logBase(t, b));
+          serieB.push(logBase(t, c) / logBase(b, c));
+        }
+      } else if (indice === 3) {
+        const x = valores.x;
+        const fx = logBase(x + 4, 2) + logBase(x - 2, 2);
+        formulaEl.textContent = `f(${x.toFixed(1)}) = log₂(${(x+4).toFixed(1)}) + log₂(${(x-2).toFixed(1)}) = ${fmt(fx)}`;
+        linhas = [
+          [`x + 4`, (x + 4).toFixed(1), x + 4 > 0 ? "válido (> 0)" : "inválido"],
+          [`x - 2`, (x - 2).toFixed(1), x > 2 ? "no domínio (x > 2)" : "fora do domínio"],
+          [`f(x) vs. 4`, fmt(fx), "solução exata: x = 4"]
+        ];
+        tituloA = "f(x) = log₂(x+4) + log₂(x-2)";
+        tituloB = "patamar y = 4";
+        for (let t = 2.2; t <= 7.2; t += 0.5) {
+          labels.push(t.toFixed(1));
+          serieA.push(logBase(t + 4, 2) + logBase(t - 2, 2));
+          serieB.push(4);
+        }
+      } else {
+        const x = valores.x, y = valores.y;
+        const somaArg = logBase(x + y, 2);
+        const somaLogs = logBase(x, 2) + logBase(y, 2);
+        const aprox15_20 = (2 + 2.322) / (1.585 + 2.322);
+        formulaEl.textContent = `log₂(${x}+${y}) = ${fmt(somaArg)}  ≠  log₂(${x})+log₂(${y}) = ${fmt(somaLogs)}  |  log₁₅(20) ≈ ${fmt(aprox15_20)}`;
+        linhas = [
+          [`log₂(${x} + ${y})`, fmt(somaArg), `soma no argumento`],
+          [`log₂(${x}) + log₂(${y})`, fmt(somaLogs), `soma de logaritmos`],
+          [`log₁₅(20) ≈`, fmt(aprox15_20), `4,322 / 3,907`]
+        ];
+        tituloA = `log₂(t + ${y})`;
+        tituloB = `log₂(t) + log₂(${y})`;
+        for (let t = 1; t <= 8; t += 1) {
+          labels.push(`t=${t}`);
+          serieA.push(logBase(t + y, 2));
+          serieB.push(logBase(t, 2) + logBase(y, 2));
+        }
+      }
+
+      tbody.innerHTML = linhas.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+
+      const ctx = document.getElementById("grafico-canvas").getContext("2d");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: tituloA,
+              data: serieA,
+              borderColor: "#ffffff",
+              backgroundColor: "#ffffff",
+              tension: 0.25
+            },
+            {
+              label: tituloB,
+              data: serieB,
+              borderColor: "#93c5fd",
+              backgroundColor: "#93c5fd",
+              borderDash: [6, 4],
+              tension: 0.25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#ffffff" } }
+          },
+          scales: {
+            x: { ticks: { color: "#ffffff" }, grid: { color: "rgba(255,255,255,0.18)" } },
+            y: { ticks: { color: "#ffffff" }, grid: { color: "rgba(255,255,255,0.18)" } }
+          }
+        }
+      });
+    }
+
+    function renderEtapa() {
+      const et = etapas[indice];
+      construirBarraEtapas();
+      document.getElementById("lbl-progresso").textContent = `Etapa ${indice + 1} de ${etapas.length}`;
+      document.getElementById("lbl-titulo").textContent = et.titulo;
+      document.getElementById("lbl-cenario").textContent = et.cenario;
+      construirModos();
+      construirSliders();
+      construirPerguntas();
+      atualizarDinamica();
+
+      document.getElementById("btn-anterior").disabled = indice === 0;
+      document.getElementById("btn-proxima").textContent =
+        indice === etapas.length - 1 ? "Ver Resumo Final →" : "Próxima Etapa →";
+      document.getElementById("lbl-feedback").textContent =
+        'Ajusta os controlos acima, responde às questões e clica em "Registar e Descobrir".';
+    }
+
+    function mostrarResumo() {
+      guardarRespostas();
+      const painel = document.getElementById("painel-resumo");
+      painel.classList.remove("oculto");
+      const linhas = etapas.map((et, i) => {
+        const reg = respostas[i];
+        return `[${i + 1}] ${et.titulo}\n` +
+               `Resposta 1: ${reg.r1 || "(não respondida)"}\n` +
+               `Resposta 2: ${reg.r2 || "(não respondida)"}\n` +
+               `Resposta 3: ${reg.r3 || "(não respondida)"}\n` +
+               `Síntese: ${et.sintese}\n` +
+               "------------------------------------------------------------";
+      });
+      document.getElementById("conteudo-resumo").textContent = linhas.join("\n\n");
+      painel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("btn-iniciar").addEventListener("click", () => {
+      document.getElementById("ecra-capa").classList.add("oculto");
+      document.getElementById("ecra-jogo").classList.remove("oculto");
+      inicializarValoresEtapa();
+      renderEtapa();
+    });
+
+    document.getElementById("btn-capa").addEventListener("click", () => {
+      guardarRespostas();
+      document.getElementById("ecra-jogo").classList.add("oculto");
+      document.getElementById("ecra-capa").classList.remove("oculto");
+    });
+
+    document.getElementById("btn-anterior").addEventListener("click", () => {
+      if (indice > 0) {
+        guardarRespostas();
+        indice -= 1;
+        inicializarValoresEtapa();
+        renderEtapa();
+      }
+    });
+
+    document.getElementById("btn-dica").addEventListener("click", () => {
+      document.getElementById("lbl-feedback").textContent = `Dica: ${etapas[indice].dica}`;
+    });
+
+    document.getElementById("btn-registar").addEventListener("click", () => {
+      guardarRespostas();
+      const reg = respostas[indice];
+      if (!reg.r1 || !reg.r2 || !reg.r3) {
+        document.getElementById("lbl-feedback").textContent =
+          "Preenche as três respostas antes de registar e descobrir.";
+        return;
+      }
+      document.getElementById("lbl-feedback").textContent =
+        `Resposta registada!\n• ${etapas[indice].sintese}`;
+    });
+
+    document.getElementById("btn-proxima").addEventListener("click", () => {
+      guardarRespostas();
+      if (indice < etapas.length - 1) {
+        indice += 1;
+        inicializarValoresEtapa();
+        renderEtapa();
+      } else {
+        mostrarResumo();
+      }
+    });
+  </script>
+</body>
+</html>
